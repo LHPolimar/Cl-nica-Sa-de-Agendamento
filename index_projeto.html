@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clínica Saúde+ - Agendamento</title>
+<style>
+ body { font-family: Arial, sans-serif; margin: 0; background: #f2f2f2; }
+ header { background: #4a90e2; padding: 20px; color: white; text-align: center; font-size: 24px; }
+ .container { max-width: 500px; margin: 30px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #ccc; }
+ button { width: 100%; padding: 12px; margin-top: 10px; border: none; background: #4a90e2; color: white; font-size: 16px; border-radius: 8px; cursor: pointer; }
+ button:hover { background: #3578c0; }
+ select, input { width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px; border: 1px solid #ccc; }
+ .ai-box { margin-top: 15px; padding: 10px; background: #e9f5ff; border-left: 4px solid #4a90e2; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+<header>Clínica Saúde+ – Agendamento</header>
+<div class="container" id="tela1">
+ <h2>Bem-vindo!</h2>
+ <p>Clique abaixo para agendar sua consulta.</p>
+ <button onclick="abrirEspecialistas()">Agendar Consulta</button>
+</div>
+
+<div class="container" id="tela2" style="display:none;">
+ <h2>Escolha o Especialista</h2>
+ <select id="especialista">
+   <option value="Cardiologista">Cardiologista</option>
+   <option value="Dermatologista">Dermatologista</option>
+   <option value="Ortopedista">Ortopedista</option>
+   <option value="Psiquiatra">Psiquiatra</option>
+ </select>
+ <button onclick="abrirDataHora()">Continuar</button>
+</div>
+
+<div class="container" id="tela3" style="display:none;">
+ <h2>Escolha Data e Hora</h2>
+ <input type="date" id="data" />
+ <input type="time" id="hora" />
+ <button onclick="gerarSugestao()">Obter sugestão da IA</button>
+ <div class="ai-box" id="aiMsg"></div>
+ <button onclick="abrirCadastro()">Avançar</button>
+</div>
+
+<div class="container" id="tela4" style="display:none;">
+ <h2>Cadastro do Paciente</h2>
+ <input type="text" id="nome" placeholder="Seu nome" />
+ <input type="email" id="email" placeholder="Seu e-mail" />
+ <button onclick="finalizar()">Finalizar Agendamento</button>
+</div>
+
+<div class="container" id="tela5" style="display:none;">
+ <h2>Agendamento Concluído!</h2>
+ <p id="resumo"></p>
+</div>
+
+<script>
+function abrirEspecialistas(){ trocaTela('tela1','tela2'); }
+function abrirDataHora(){ trocaTela('tela2','tela3'); }
+function abrirCadastro(){ trocaTela('tela3','tela4'); }
+
+function trocaTela(atual,proxima){ document.getElementById(atual).style.display='none'; document.getElementById(proxima).style.display='block'; }
+
+function gerarSugestao(){
+ let hora = document.getElementById('hora').value;
+ let ai = document.getElementById('aiMsg');
+ ai.style.display='block';
+
+ if(!hora){ ai.textContent = "Escolha um horário para que a IA analise."; return; }
+
+ let h = parseInt(hora.split(':')[0]);
+ let msg = "";
+
+ if(h >= 7 && h <= 9) msg = "Este horário é ótimo! Geralmente há menos trânsito e você chegará tranquilo.";
+ else if(h >= 12 && h <= 13) msg = "Horário de pico! Pode haver trânsito intenso. Escolher outro horário pode ser melhor.";
+ else if(h >= 17 && h <= 19) msg = "Fim de tarde costuma ser congestionado. Tente um horário anterior!";
+ else msg = "Este é um horário equilibrado, boa opção para evitar atrasos.";
+
+ ai.textContent = msg;
+}
+
+function finalizar(){
+ let esp = document.getElementById('especialista').value;
+ let data = document.getElementById('data').value;
+ let hora = document.getElementById('hora').value;
+ let nome = document.getElementById('nome').value;
+ let email = document.getElementById('email').value;
+
+ if(!nome || !email){ alert("Preencha todos os campos!"); return; }
+
+ document.getElementById('resumo').innerHTML =
+   "<strong>Paciente:</strong> " + nome + "<br>" +
+   "<strong>E-mail:</strong> " + email + "<br>" +
+   "<strong>Especialista:</strong> " + esp + "<br>" +
+   "<strong>Data:</strong> " + data + "<br>" +
+   "<strong>Hora:</strong> " + hora;
+
+ trocaTela('tela4','tela5');
+}
+</script>
+
+</body>
+</html>
